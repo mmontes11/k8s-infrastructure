@@ -1,0 +1,36 @@
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: nvidia-dra-driver
+spec:
+  chartRef:
+    kind: OCIRepository
+    name: nvidia-dra-driver
+  interval: 1h0m0s
+  values:
+    # The NVIDIA driver and container toolkit are provided by Talos OS system
+    # extensions (nvidia-open-gpu-kernel-modules-lts + nvidia-container-toolkit-lts); 
+    # the DRA driver reads the driver from nvidiaDriverRoot on the host.
+    # See: https://docs.siderolabs.com/kubernetes-guides/advanced-guides/dynamic-resource-allocation
+    nvidiaDriverRoot: /usr/local
+    gpuResourcesEnabledOverride: true
+    resources:
+      gpus:
+        enabled: true
+      computeDomains:
+        enabled: false
+    featureGates:
+      # See: https://dra-driver-nvidia-gpu.sigs.k8s.io/docs/guides/gpu-allocation/consumable-capacity/
+      ConsumableShares: true
+      # See: https://dra-driver-nvidia-gpu.sigs.k8s.io/docs/guides/gpu-health-checking/
+      NVMLDeviceHealthCheck: true
+    consumableShares: "20"
+    kubeletPlugin:
+      nodeSelector:
+        node.mmontes.io/type: compute-xlarge
+      # Clear the chart's default NFD-PCI affinity so the node label is the only scheduling pin
+      affinity: null
+      tolerations:
+        - key: node.mmontes.io/type
+          value: compute-xlarge
+          effect: NoSchedule
