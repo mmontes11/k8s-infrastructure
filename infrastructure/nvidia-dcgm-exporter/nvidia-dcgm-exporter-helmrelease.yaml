@@ -9,9 +9,30 @@ spec:
       sourceRef:
         kind: HelmRepository
         name: nvidia-dcgm-exporter
-      version: "4.8.2"
+      version: "4.10.0"
   interval: 1h0m0s
   values:
+    image:
+      tag: "4.10.0"
+    config:
+      metrics:
+        - name: default
+          file: /etc/dcgm-exporter/chart/metrics/default-counters.csv
+          every: 30s
+          enrichment:
+            kubernetes: auto
+            container: false
+            dra: true
+            hpc_jobs: false
+      sources:
+        dra:
+          mode: kubernetes
+    nodeSelector:
+      node.mmontes.io/type: compute-xlarge
+    tolerations:
+      - key: node.mmontes.io/type
+        value: compute-xlarge
+        effect: NoSchedule
     serviceMonitor:
       enabled: true
       relabelings:
@@ -19,36 +40,24 @@ spec:
             - job
           targetLabel: instance
           action: Replace
-    runtimeClassName: nvidia
-    affinity:
-      nodeAffinity:
-        requiredDuringSchedulingIgnoredDuringExecution:
-          nodeSelectorTerms:
-          - matchExpressions:
-            - key: nvidia.com/gpu.present
-              operator: Exists
-    tolerations:
-    - key: nvidia.com/gpu
-      operator: Exists
-      effect: NoSchedule
-    - key: node.mmontes.io/type
-      value: compute-xlarge
-      effect: NoSchedule
     resources:
       requests:
         memory: 256Mi
       limits:
         memory: 1Gi
-        nvidia.com/gpu: 1
-  # Disable DCGM_EXPORTER_KUBERNETES to avoid exporting metrics per Pod/Namespace and export a single metric per GPU instead
-  # See: https://github.com/NVIDIA/dcgm-exporter/blob/main/deployment/templates/daemonset.yaml#L133
   postRenderers:
     - kustomize:
         patches:
           - target:
               kind: DaemonSet
-              name: nvidia-dcgm-exporter  
+              name: nvidia-dcgm-exporter
             patch: |-
-              - op: replace
-                path: /spec/template/spec/containers/0/env/0/value
-                value: "false"
+              - op: add
+                path: /spec/template/spec/resourceClaims
+                value:
+                  - name: admin-gpus
+                    resourceClaimTemplateName: nvidia-dcgm-exporter-admin
+              - op: add
+                path: /spec/template/spec/containers/0/resources/claims
+                value:
+                  - name: admin-gpus
