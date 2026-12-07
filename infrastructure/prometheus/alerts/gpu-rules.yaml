@@ -1,3 +1,7 @@
+# GPU alerts on dcgm-exporter metrics. Queries use the dcgm-exporter >= 4.9.0
+# (DCGM 4.7) field names shipped by the chart 4.10.0 default counters:
+# GPU_UTIL -> GPU_UTIL_RATIO (now a 0-1 ratio, not 0-100) and
+# GPU_TEMP -> GPU_TEMP_CELSIUS (still degrees C).
 apiVersion: monitoring.coreos.com/v1
 kind: PrometheusRule
 metadata:
@@ -8,7 +12,7 @@ spec:
       rules:
         - alert: HighGpuUsage
           expr: |
-            avg_over_time(DCGM_FI_DEV_GPU_UTIL[5m]) > 85
+            avg_over_time(DCGM_FI_DEV_GPU_UTIL_RATIO[5m]) > 0.85
           for: 5m
           labels:
             severity: warning
@@ -17,7 +21,7 @@ spec:
             description: "GPU utilization has been above 85% for more than 5 minutes."
         - alert: HighGpuTemperature
           expr: |
-            avg_over_time(DCGM_FI_DEV_GPU_TEMP[5m]) > 85
+            avg_over_time(DCGM_FI_DEV_GPU_TEMP_CELSIUS[5m]) > 85
           for: 5m
           labels:
             severity: warning
