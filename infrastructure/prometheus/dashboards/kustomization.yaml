@@ -12,6 +12,7 @@ resources:
   - llamacpp-dashboard.yaml
   - llm-d-vllm-overview-dashboard.yaml
   - lmcache-dashboard.yaml
+  - nvidia-dcgm-exporter-dashboard.yaml
   - redis-operator-cluster-dashboard.yaml
   - redis-operator-dashboard.yaml
   - resources-monitor-dashboard.yaml
