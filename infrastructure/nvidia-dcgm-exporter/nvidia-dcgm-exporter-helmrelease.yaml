@@ -20,7 +20,7 @@ spec:
           file: /etc/dcgm-exporter/chart/metrics/default-counters.csv
           every: 30s
           enrichment:
-            kubernetes: auto
+            kubernetes: false
             container: false
             dra: true
             hpc_jobs: false
