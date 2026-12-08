@@ -459,7 +459,7 @@
     {
       "customType": "regex",
       "managerFilePatterns": [
-        "/(^|/)infrastructure/gpu-operator/gpu-operator-ocirepository\\.yaml$/"
+        "/(^|/)infrastructure/nvidia-gpu-operator/gpu-operator-ocirepository\\.yaml$/"
       ],
       "matchStrings": [
         "ref:\\s*\\n\\s+tag:\\s+\"?(?<currentValue>[^\\n\"]+)\"?"
