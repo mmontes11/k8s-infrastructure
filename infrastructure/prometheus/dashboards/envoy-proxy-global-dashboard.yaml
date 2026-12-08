@@ -1,4 +1,6 @@
 # see: https://github.com/envoyproxy/gateway/blob/main/charts/gateway-addons-helm/dashboards/envoy-proxy-global.json
+# Restyled to match the NVIDIA DCGM Exporter Dashboard: 1px lines with 10% fill,
+# auto points (dotted look on sparse ranges), right table legend (mean/max/lastNotNull), single/desc tooltip.
 apiVersion: v1
 kind: ConfigMap
 metadata:
@@ -421,7 +423,7 @@ data:
                 "scaleDistribution": {
                   "type": "linear"
                 },
-                "showPoints": "never",
+                "showPoints": "auto",
                 "spanNulls": false,
                 "stacking": {
                   "group": "A",
@@ -461,17 +463,16 @@ data:
             "legend": {
               "calcs": [
                 "mean",
-                "lastNotNull",
-                "max"
+                "max",
+                "lastNotNull"
               ],
               "displayMode": "table",
-              "placement": "bottom",
+              "placement": "right",
               "showLegend": true
             },
             "tooltip": {
-              "maxHeight": 600,
-              "mode": "multi",
-              "sort": "none"
+              "mode": "single",
+              "sort": "desc"
             }
           },
           "pluginVersion": "10.0.2",
@@ -510,7 +511,7 @@ data:
                 "axisPlacement": "auto",
                 "barAlignment": 0,
                 "drawStyle": "line",
-                "fillOpacity": 0,
+                "fillOpacity": 10,
                 "gradientMode": "none",
                 "hideFrom": {
                   "legend": false,
@@ -560,15 +561,18 @@ data:
           "id": 9,
           "options": {
             "legend": {
-              "calcs": [],
-              "displayMode": "list",
-              "placement": "bottom",
+              "calcs": [
+                "mean",
+                "max",
+                "lastNotNull"
+              ],
+              "displayMode": "table",
+              "placement": "right",
               "showLegend": true
             },
             "tooltip": {
-              "maxHeight": 600,
               "mode": "single",
-              "sort": "none"
+              "sort": "desc"
             }
           },
           "targets": [
@@ -620,7 +624,7 @@ data:
                 "scaleDistribution": {
                   "type": "linear"
                 },
-                "showPoints": "never",
+                "showPoints": "auto",
                 "spanNulls": false,
                 "stacking": {
                   "group": "A",
@@ -681,17 +685,16 @@ data:
             "legend": {
               "calcs": [
                 "mean",
-                "lastNotNull",
-                "max"
+                "max",
+                "lastNotNull"
               ],
               "displayMode": "table",
-              "placement": "bottom",
+              "placement": "right",
               "showLegend": true
             },
             "tooltip": {
-              "maxHeight": 600,
-              "mode": "multi",
-              "sort": "none"
+              "mode": "single",
+              "sort": "desc"
             }
           },
           "pluginVersion": "10.0.2",
@@ -769,7 +772,7 @@ data:
                 "scaleDistribution": {
                   "type": "linear"
                 },
-                "showPoints": "never",
+                "showPoints": "auto",
                 "spanNulls": false,
                 "stacking": {
                   "group": "A",
@@ -830,17 +833,16 @@ data:
             "legend": {
               "calcs": [
                 "mean",
-                "lastNotNull",
-                "max"
+                "max",
+                "lastNotNull"
               ],
               "displayMode": "table",
-              "placement": "bottom",
+              "placement": "right",
               "showLegend": true
             },
             "tooltip": {
-              "maxHeight": 600,
-              "mode": "multi",
-              "sort": "none"
+              "mode": "single",
+              "sort": "desc"
             }
           },
           "pluginVersion": "10.0.2",
@@ -880,7 +882,7 @@ data:
                 "axisPlacement": "auto",
                 "barAlignment": 0,
                 "drawStyle": "line",
-                "fillOpacity": 0,
+                "fillOpacity": 10,
                 "gradientMode": "none",
                 "hideFrom": {
                   "legend": false,
@@ -930,15 +932,18 @@ data:
           "id": 32,
           "options": {
             "legend": {
-              "calcs": [],
-              "displayMode": "list",
-              "placement": "bottom",
+              "calcs": [
+                "mean",
+                "max",
+                "lastNotNull"
+              ],
+              "displayMode": "table",
+              "placement": "right",
               "showLegend": true
             },
             "tooltip": {
-              "maxHeight": 600,
               "mode": "single",
-              "sort": "none"
+              "sort": "desc"
             }
           },
           "targets": [
@@ -976,7 +981,7 @@ data:
                 "axisPlacement": "auto",
                 "barAlignment": 0,
                 "drawStyle": "line",
-                "fillOpacity": 0,
+                "fillOpacity": 10,
                 "gradientMode": "none",
                 "hideFrom": {
                   "legend": false,
@@ -1026,15 +1031,18 @@ data:
           "id": 31,
           "options": {
             "legend": {
-              "calcs": [],
-              "displayMode": "list",
-              "placement": "bottom",
+              "calcs": [
+                "mean",
+                "max",
+                "lastNotNull"
+              ],
+              "displayMode": "table",
+              "placement": "right",
               "showLegend": true
             },
             "tooltip": {
-              "maxHeight": 600,
               "mode": "single",
-              "sort": "none"
+              "sort": "desc"
             }
           },
           "targets": [
@@ -1072,7 +1080,7 @@ data:
                 "axisPlacement": "auto",
                 "barAlignment": 0,
                 "drawStyle": "line",
-                "fillOpacity": 0,
+                "fillOpacity": 10,
                 "gradientMode": "none",
                 "hideFrom": {
                   "legend": false,
@@ -1122,15 +1130,18 @@ data:
           "id": 33,
           "options": {
             "legend": {
-              "calcs": [],
-              "displayMode": "list",
-              "placement": "bottom",
+              "calcs": [
+                "mean",
+                "max",
+                "lastNotNull"
+              ],
+              "displayMode": "table",
+              "placement": "right",
               "showLegend": true
             },
             "tooltip": {
-              "maxHeight": 600,
               "mode": "single",
-              "sort": "none"
+              "sort": "desc"
             }
           },
           "targets": [
@@ -1207,7 +1218,7 @@ data:
                 "scaleDistribution": {
                   "type": "linear"
                 },
-                "showPoints": "never",
+                "showPoints": "auto",
                 "spanNulls": false,
                 "stacking": {
                   "group": "A",
@@ -1267,16 +1278,16 @@ data:
             "legend": {
               "calcs": [
                 "mean",
-                "lastNotNull",
-                "max"
+                "max",
+                "lastNotNull"
               ],
               "displayMode": "table",
-              "placement": "bottom",
+              "placement": "right",
               "showLegend": true
             },
             "tooltip": {
-              "mode": "multi",
-              "sort": "none"
+              "mode": "single",
+              "sort": "desc"
             }
           },
           "pluginVersion": "10.0.2",
@@ -1327,7 +1338,7 @@ data:
                 "scaleDistribution": {
                   "type": "linear"
                 },
-                "showPoints": "never",
+                "showPoints": "auto",
                 "spanNulls": false,
                 "stacking": {
                   "group": "A",
@@ -1387,16 +1398,16 @@ data:
             "legend": {
               "calcs": [
                 "mean",
-                "lastNotNull",
-                "max"
+                "max",
+                "lastNotNull"
               ],
               "displayMode": "table",
-              "placement": "bottom",
+              "placement": "right",
               "showLegend": true
             },
             "tooltip": {
-              "mode": "multi",
-              "sort": "none"
+              "mode": "single",
+              "sort": "desc"
             }
           },
           "pluginVersion": "10.0.2",
@@ -1448,7 +1459,7 @@ data:
                 "scaleDistribution": {
                   "type": "linear"
                 },
-                "showPoints": "never",
+                "showPoints": "auto",
                 "spanNulls": false,
                 "stacking": {
                   "group": "A",
@@ -1508,16 +1519,16 @@ data:
             "legend": {
               "calcs": [
                 "mean",
-                "lastNotNull",
-                "max"
+                "max",
+                "lastNotNull"
               ],
               "displayMode": "table",
-              "placement": "bottom",
+              "placement": "right",
               "showLegend": true
             },
             "tooltip": {
-              "mode": "multi",
-              "sort": "none"
+              "mode": "single",
+              "sort": "desc"
             }
           },
           "pluginVersion": "10.0.2",
@@ -1593,7 +1604,7 @@ data:
                 "scaleDistribution": {
                   "type": "linear"
                 },
-                "showPoints": "never",
+                "showPoints": "auto",
                 "spanNulls": false,
                 "stacking": {
                   "group": "A",
@@ -1653,16 +1664,16 @@ data:
             "legend": {
               "calcs": [
                 "mean",
-                "lastNotNull",
-                "max"
+                "max",
+                "lastNotNull"
               ],
               "displayMode": "table",
-              "placement": "bottom",
+              "placement": "right",
               "showLegend": true
             },
             "tooltip": {
-              "mode": "multi",
-              "sort": "none"
+              "mode": "single",
+              "sort": "desc"
             }
           },
           "pluginVersion": "10.0.2",
@@ -1701,7 +1712,7 @@ data:
                 "axisPlacement": "auto",
                 "barAlignment": 0,
                 "drawStyle": "line",
-                "fillOpacity": 0,
+                "fillOpacity": 10,
                 "gradientMode": "none",
                 "hideFrom": {
                   "legend": false,
@@ -1749,14 +1760,18 @@ data:
           "id": 34,
           "options": {
             "legend": {
-              "calcs": [],
-              "displayMode": "list",
-              "placement": "bottom",
+              "calcs": [
+                "mean",
+                "max",
+                "lastNotNull"
+              ],
+              "displayMode": "table",
+              "placement": "right",
               "showLegend": true
             },
             "tooltip": {
               "mode": "single",
-              "sort": "none"
+              "sort": "desc"
             }
           },
           "targets": [
@@ -1793,7 +1808,7 @@ data:
                 "axisPlacement": "auto",
                 "barAlignment": 0,
                 "drawStyle": "line",
-                "fillOpacity": 0,
+                "fillOpacity": 10,
                 "gradientMode": "none",
                 "hideFrom": {
                   "legend": false,
@@ -1841,14 +1856,18 @@ data:
           "id": 35,
           "options": {
             "legend": {
-              "calcs": [],
-              "displayMode": "list",
-              "placement": "bottom",
+              "calcs": [
+                "mean",
+                "max",
+                "lastNotNull"
+              ],
+              "displayMode": "table",
+              "placement": "right",
               "showLegend": true
             },
             "tooltip": {
               "mode": "single",
-              "sort": "none"
+              "sort": "desc"
             }
           },
           "targets": [
@@ -1925,7 +1944,7 @@ data:
                 "scaleDistribution": {
                   "type": "linear"
                 },
-                "showPoints": "never",
+                "showPoints": "auto",
                 "spanNulls": false,
                 "stacking": {
                   "group": "A",
@@ -1985,16 +2004,16 @@ data:
             "legend": {
               "calcs": [
                 "mean",
-                "lastNotNull",
-                "max"
+                "max",
+                "lastNotNull"
               ],
               "displayMode": "table",
-              "placement": "bottom",
+              "placement": "right",
               "showLegend": true
             },
             "tooltip": {
-              "mode": "multi",
-              "sort": "none"
+              "mode": "single",
+              "sort": "desc"
             }
           },
           "pluginVersion": "10.0.2",
@@ -2050,7 +2069,7 @@ data:
                 "scaleDistribution": {
                   "type": "linear"
                 },
-                "showPoints": "never",
+                "showPoints": "auto",
                 "spanNulls": false,
                 "stacking": {
                   "group": "A",
@@ -2110,16 +2129,16 @@ data:
             "legend": {
               "calcs": [
                 "mean",
-                "lastNotNull",
-                "max"
+                "max",
+                "lastNotNull"
               ],
               "displayMode": "table",
-              "placement": "bottom",
+              "placement": "right",
               "showLegend": true
             },
             "tooltip": {
-              "mode": "multi",
-              "sort": "none"
+              "mode": "single",
+              "sort": "desc"
             }
           },
           "pluginVersion": "10.0.2",
@@ -2171,7 +2190,7 @@ data:
                 "scaleDistribution": {
                   "type": "linear"
                 },
-                "showPoints": "never",
+                "showPoints": "auto",
                 "spanNulls": false,
                 "stacking": {
                   "group": "A",
@@ -2231,16 +2250,16 @@ data:
             "legend": {
               "calcs": [
                 "mean",
-                "lastNotNull",
-                "max"
+                "max",
+                "lastNotNull"
               ],
               "displayMode": "table",
-              "placement": "bottom",
+              "placement": "right",
               "showLegend": true
             },
             "tooltip": {
-              "mode": "multi",
-              "sort": "none"
+              "mode": "single",
+              "sort": "desc"
             }
           },
           "pluginVersion": "10.0.2",
@@ -2292,7 +2311,7 @@ data:
                 "scaleDistribution": {
                   "type": "linear"
                 },
-                "showPoints": "never",
+                "showPoints": "auto",
                 "spanNulls": false,
                 "stacking": {
                   "group": "A",
@@ -2352,16 +2371,16 @@ data:
             "legend": {
               "calcs": [
                 "mean",
-                "lastNotNull",
-                "max"
+                "max",
+                "lastNotNull"
               ],
               "displayMode": "table",
-              "placement": "bottom",
+              "placement": "right",
               "showLegend": true
             },
             "tooltip": {
-              "mode": "multi",
-              "sort": "none"
+              "mode": "single",
+              "sort": "desc"
             }
           },
           "pluginVersion": "10.0.2",
@@ -2439,7 +2458,7 @@ data:
                 "scaleDistribution": {
                   "type": "linear"
                 },
-                "showPoints": "never",
+                "showPoints": "auto",
                 "spanNulls": false,
                 "stacking": {
                   "group": "A",
@@ -2500,16 +2519,16 @@ data:
             "legend": {
               "calcs": [
                 "mean",
-                "lastNotNull",
-                "max"
+                "max",
+                "lastNotNull"
               ],
               "displayMode": "table",
-              "placement": "bottom",
+              "placement": "right",
               "showLegend": true
             },
             "tooltip": {
-              "mode": "multi",
-              "sort": "none"
+              "mode": "single",
+              "sort": "desc"
             }
           },
           "pluginVersion": "10.0.2",
@@ -2561,7 +2580,7 @@ data:
                 "scaleDistribution": {
                   "type": "linear"
                 },
-                "showPoints": "never",
+                "showPoints": "auto",
                 "spanNulls": false,
                 "stacking": {
                   "group": "A",
@@ -2622,16 +2641,16 @@ data:
             "legend": {
               "calcs": [
                 "mean",
-                "lastNotNull",
-                "max"
+                "max",
+                "lastNotNull"
               ],
               "displayMode": "table",
-              "placement": "bottom",
+              "placement": "right",
               "showLegend": true
             },
             "tooltip": {
-              "mode": "multi",
-              "sort": "none"
+              "mode": "single",
+              "sort": "desc"
             }
           },
           "pluginVersion": "10.0.2",
@@ -2683,7 +2702,7 @@ data:
                 "scaleDistribution": {
                   "type": "linear"
                 },
-                "showPoints": "never",
+                "showPoints": "auto",
                 "spanNulls": false,
                 "stacking": {
                   "group": "A",
@@ -2744,16 +2763,16 @@ data:
             "legend": {
               "calcs": [
                 "mean",
-                "lastNotNull",
-                "max"
+                "max",
+                "lastNotNull"
               ],
               "displayMode": "table",
-              "placement": "bottom",
+              "placement": "right",
               "showLegend": true
             },
             "tooltip": {
-              "mode": "multi",
-              "sort": "none"
+              "mode": "single",
+              "sort": "desc"
             }
           },
           "pluginVersion": "10.0.2",
@@ -2805,7 +2824,7 @@ data:
                 "scaleDistribution": {
                   "type": "linear"
                 },
-                "showPoints": "never",
+                "showPoints": "auto",
                 "spanNulls": false,
                 "stacking": {
                   "group": "A",
@@ -2866,16 +2885,16 @@ data:
             "legend": {
               "calcs": [
                 "mean",
-                "lastNotNull",
-                "max"
+                "max",
+                "lastNotNull"
               ],
               "displayMode": "table",
-              "placement": "bottom",
+              "placement": "right",
               "showLegend": true
             },
             "tooltip": {
-              "mode": "multi",
-              "sort": "none"
+              "mode": "single",
+              "sort": "desc"
             }
           },
           "pluginVersion": "10.0.2",
