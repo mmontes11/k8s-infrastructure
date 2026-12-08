@@ -22,7 +22,7 @@ spec:
           enrichment:
             kubernetes: false
             container: false
-            dra: true
+            dra: false
             hpc_jobs: false
       sources:
         dra:
