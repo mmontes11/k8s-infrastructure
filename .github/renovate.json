@@ -627,7 +627,7 @@
         "prometheus-node-exporter:\\s*\\n\\s+image:\\s*\\n\\s+tag:\\s+\"?(?<currentValue>[^\"\\s]+)\"?"
       ],
       "datasourceTemplate": "docker",
-      "packageNameTemplate": "prom/node-exporter",
+      "packageNameTemplate": "prometheus/node-exporter",
       "registryUrlTemplate": "https://quay.io"
     },
     {
