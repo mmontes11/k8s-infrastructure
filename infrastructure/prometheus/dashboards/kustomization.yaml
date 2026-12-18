@@ -3,6 +3,7 @@ kind: Kustomization
 namespace: monitoring
 resources:
   - agent-router-dashboard.yaml
+  - basalt-dashboard.yaml
   - envoy-clusters-dashboard.yaml
   - envoy-gateway-global-dashboard.yaml
   - envoy-proxy-global-dashboard.yaml
