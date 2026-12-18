@@ -1,3 +1,13 @@
+# The AI gateway's ext_proc filter buffers the whole request body to extract
+# the model name (x-ai-eg-model) before routing, and on HTTP/2 the cap on L7
+# buffering is the flow-control window, not connection.bufferLimit or the
+# requestBuffer policy. With Envoy Gateway's defaults (64KiB stream window),
+# every HTTP/2 request with a body over 64KiB was rejected at the edge with
+# 413 "request_payload_too_large" before reaching any backend - which broke
+# Photoprism's vision calls (its Go client multiplexes over HTTP/2, and a 720px
+# base64 thumbnail pushes the body past 64KiB), while HTTP/1.1 clients were
+# unaffected up to the 50Mi bufferLimit below. 16Mi/24Mi are Envoy's own
+# Http2ProtocolOptions defaults, as recommended by the Envoy AI Gateway docs.
 apiVersion: gateway.envoyproxy.io/v1alpha1
 kind: ClientTrafficPolicy
 metadata:
@@ -9,3 +19,6 @@ spec:
       name: envoy-internal
   connection:
     bufferLimit: 50Mi
+  http2:
+    initialStreamWindowSize: 16Mi
+    initialConnectionWindowSize: 24Mi
