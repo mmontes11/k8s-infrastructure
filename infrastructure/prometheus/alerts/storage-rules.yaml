@@ -1,0 +1,36 @@
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: storage
+spec:
+  groups:
+    - name: storage
+      rules:
+        # A full thin pool fails writeback with EIO and unprovisioned blocks read back as zeros,
+        # so applications that do not fsync end up with silently corrupted files.
+        - alert: TopoLVMThinPoolDataAlmostFull
+          expr: max by (node, device_class) (topolvm_thinpool_data_percent) > 90
+          for: 10m
+          labels:
+            severity: warning
+          annotations:
+            summary: "TopoLVM thin pool almost full on {{ $labels.node }}"
+            description: "The {{ $labels.device_class }} thin pool on {{ $labels.node }} is {{ $value }}% full. Free space (fstrim, delete volumes or snapshots) or extend the pool before it fills up."
+
+        - alert: TopoLVMThinPoolDataFull
+          expr: max by (node, device_class) (topolvm_thinpool_data_percent) > 98
+          for: 5m
+          labels:
+            severity: critical
+          annotations:
+            summary: "TopoLVM thin pool full on {{ $labels.node }}"
+            description: "The {{ $labels.device_class }} thin pool on {{ $labels.node }} is {{ $value }}% full. New writes to its volumes fail and read back as zeros."
+
+        - alert: TopoLVMThinPoolMetadataAlmostFull
+          expr: max by (node, device_class) (topolvm_thinpool_metadata_percent) > 80
+          for: 10m
+          labels:
+            severity: warning
+          annotations:
+            summary: "TopoLVM thin pool metadata almost full on {{ $labels.node }}"
+            description: "The {{ $labels.device_class }} thin pool metadata on {{ $labels.node }} is {{ $value }}% full."

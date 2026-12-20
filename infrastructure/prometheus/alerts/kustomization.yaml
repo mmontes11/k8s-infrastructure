@@ -7,3 +7,4 @@ resources:
   - hardware-rules.yaml
   - job-rules.yaml
   - network-rules.yaml
+  - storage-rules.yaml
