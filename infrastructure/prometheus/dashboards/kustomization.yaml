@@ -18,6 +18,7 @@ resources:
   - redis-operator-dashboard.yaml
   - resources-monitor-dashboard.yaml
   - seaweedfs-dashboard.yaml
+  - topolvm-dashboard.yaml
   - vllm-dashboard.yaml
   - vllm-performance-statistics-dashboard.yaml
   - vllm-query-statistics-dashboard.yaml
