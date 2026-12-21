@@ -8,7 +8,7 @@ topolvm PVs are thin-provisioned LVM volumes formatted XFS, mounted without `dis
 
 So: **delete → `fstrim` → verify the pool percentage dropped**. Skipping the trim frees nothing.
 
-## 1. Detect
+## Detect
 
 ```promql
 # Data usage per node (alerts fire at >90% for 10m, >98% for 5m)
@@ -29,28 +29,77 @@ The **TopoLVM Thin Pool Storage** Grafana dashboard (uid `topolvm`) shows the sa
 
 Do not start a large download while a pool is above 98%.
 
-## 2. Clean up via the running pod
+## Clean up and trim from a debug pod
 
-Use `kubectl exec` into the pod that already mounts the volume. The Ubuntu-based images (basalt, llamacpp, comfyui) ship `fstrim` (util-linux, `/usr/sbin/fstrim`). Scale the workload up first if its pod is not running.
+The `FITRIM` ioctl behind `fstrim` needs `CAP_SYS_ADMIN`, which the workload pods do not have. Trimming from them fails:
 
-| Volume | Pod / container | Mount | PVC |
-| --- | --- | --- | --- |
-| `models-basalt-0` | `basalt-0` / `basalt` | `/models` | `ai/models-basalt-0` |
-| `models-llamacpp-0` | `llamacpp-0` / `llama-server` | `/models` | `ai/models-llamacpp-0` |
-| `comfyui-models` | `comfyui` pod | `/app/models` | `ai/comfyui-models` |
+```
+basalt@basalt-0:/opt/basalt$ fstrim -v /models
+fstrim: /models: FITRIM ioctl failed: Operation not permitted
+basalt@basalt-0:/opt/basalt$ sudo fstrim -v /models
+bash: sudo: command not found
+```
+
+None of the workload images ship `sudo` either. Spin up a one-off **privileged debug pod** on the node that hosts the volume instead. The PVCs are ReadWriteOnce, which is node-scoped: a second pod on the same node can mount the same PVC alongside the workload pod, and the StatefulSet PVCs stay bound when a workload is scaled to 0 — so the debug pod works in both cases.
+
+| Volume | PVC | Workload pod (node reference) |
+| --- | --- | --- |
+| `models-basalt-0` | `ai/models-basalt-0` | `basalt-0` |
+| `models-llamacpp-0` | `ai/models-llamacpp-0` | `llamacpp-0` |
+| `comfyui-models` | `ai/comfyui-models` | comfyui pod |
+
+The pod must run where the volume lives (topolvm volumes are node-local); that is the workload pod's node:
 
 ```sh
-# Confirm the binary and the mount, then list what is there
-kubectl -n ai exec basalt-0 -c basalt -- command -v fstrim
-kubectl -n ai exec basalt-0 -c basalt -- df -h /models
-kubectl -n ai exec basalt-0 -c basalt -- sh -c 'du -h --max-depth=2 /models | sort -hr | head -30'
+kubectl -n ai get pod basalt-0 -o jsonpath='{.spec.nodeName}'
+```
 
-# Delete only files you are sure are unused, then trim the same mount
-kubectl -n ai exec basalt-0 -c basalt -- rm -rf /models/jesdga/Gemma-4-Basalt
-kubectl -n ai exec basalt-0 -c basalt -- fstrim -v /models
+Create the debug pod, adjusting `nodeName`, `claimName` and `mountPath` to the volume at hand (`ubuntu:24.04` ships `fstrim`, util-linux):
+
+```sh
+kubectl -n ai apply -f - <<'EOF'
+apiVersion: v1
+kind: Pod
+metadata:
+  name: topolvm-trim
+  namespace: ai
+spec:
+  nodeName: compute-xlarge
+  containers:
+  - name: trim
+    image: ubuntu:24.04
+    command: ["sleep", "infinity"]
+    securityContext:
+      privileged: true
+    volumeMounts:
+    - name: models
+      mountPath: /models
+  volumes:
+  - name: models
+    persistentVolumeClaim:
+      claimName: models-basalt-0
+EOF
+kubectl -n ai wait --for=condition=Ready pod/topolvm-trim --timeout=120s
+```
+
+Inspect and delete only files you are sure are unused, then trim:
+
+```sh
+kubectl -n ai exec topolvm-trim -- df -h /models
+kubectl -n ai exec topolvm-trim -- sh -c 'du -h --max-depth=2 /models | sort -hr | head -30'
+kubectl -n ai exec topolvm-trim -- rm -rf /models/jesdga/Gemma-4-Basalt
+
+kubectl -n ai exec topolvm-trim -- fstrim -v /models
+# e.g.: /models: 45.6 GiB trimmed
+```
+
+Verify the pool percentage dropped (Detect above), then remove the debug pod:
+
+```sh
+kubectl -n ai delete pod topolvm-trim
 ```
 
 ## Prevention
 
-- Add `mountOptions: ["discard"]` to the `topolvm` StorageClass for **new** PVs; existing PVs need a `kubectl patch pv … spec.mountOptions` plus a remount (scale the workload to 0 and back). Online discard frees whole thin chunks as files are deleted, but a periodic `fstrim` (steps 3–4) is still needed for partial chunks.
+- Add `mountOptions: ["discard"]` to the `topolvm` StorageClass for **new** PVs; existing PVs need a `kubectl patch pv … spec.mountOptions` plus a remount (scale the workload to 0 and back). Online discard frees whole thin chunks as files are deleted, but a periodic `fstrim` (clean-up section above) is still needed for partial chunks.
 - Keep `overprovision-ratio` in view: at 30× the node advertises ~40 TiB of virtual capacity (`capacity.topolvm.io/nvme` annotation, 39.7 TiB at the incident) on a 1.39 TiB physical pool. No topolvm-scheduler is deployed, so nothing filters placement against the physical size and GPU-pinned workloads keep landing large PVCs here.
