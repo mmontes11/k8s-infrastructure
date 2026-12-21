@@ -1,6 +1,6 @@
 # 🐘 PostgreSQL
 
-Basic commands to connect to and inspect the [CloudNativePG](https://cloudnative-pg.io/) resources defined in [`infrastructure/cloudnative-pg/postgresql`](../infrastructure/cloudnative-pg/postgresql).
+Basic commands to connect to and inspect the [CloudNativePG](https://cloudnative-pg.io/) resources defined in [`infrastructure/cloudnative-pg/postgresql`](../../infrastructure/cloudnative-pg/postgresql).
 
 ## Resources
 
