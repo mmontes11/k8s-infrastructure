@@ -31,9 +31,15 @@ Do not start a large download while a pool is above 98%.
 
 ## 2. Pre-flight: pool discards
 
+The `lvmd` container itself ships no LVM CLI (it talks to device-mapper directly), so run the `lvm-init` image as an ephemeral container on the existing lvmd pod — it has `/usr/sbin/lvm` and inherits the pod's host `/dev` mount. No new pod is created:
+
 ```sh
 LVMD=$(kubectl -n storage get pod -l app.kubernetes.io/name=topolvm,app.kubernetes.io/component=lvmd -o jsonpath='{.items[?(@.spec.nodeName=="compute-xlarge")].metadata.name}')
-kubectl -n storage exec "$LVMD" -- lvm lvs -o lv_name,lv_size,data_percent,metadata_percent,discards topolvm
+kubectl -n storage debug pod/"$LVMD" --image=ghcr.io/mmontes11/lvm-init:v0.1.0 --target=lvmd -i --tty -- sh
+# inside the ephemeral container:
+lvm lvs -o lv_name,lv_size,data_percent,metadata_percent,discards topolvm
+exit
+kubectl -n storage debug pod/"$LVMD" --cleanup
 ```
 
 Expect one row per LV, including `pool0` with a `data_percent` matching the Prometheus metric and `discards` set to `passdown` or `nopassdown` — TopoLVM creates the pool with a plain `lvcreate -T` and no `--discards` option, so the LVM default `passdown` applies. If `pool0` shows `ignore` (changed out of band), `fstrim` reclaims nothing: stop and fix it first (`lvm lvchange --discards nopassdown topolvm/pool0`, may need a maintenance window). Keep `$LVMD` set — step 6 reuses it.
@@ -91,8 +97,12 @@ Flux recreates the PVC empty on the next reconcile (a new thin LV uses almost no
 ## 6. Grow the pool (optional)
 
 ```sh
-kubectl -n storage exec "$LVMD" -- lvm vgs topolvm   # check unallocated space
-kubectl -n storage exec "$LVMD" -- lvm lvextend -L +40G topolvm/pool0   # keep spare-gb: 30 free
+kubectl -n storage debug pod/"$LVMD" --image=ghcr.io/mmontes11/lvm-init:v0.1.0 --target=lvmd -i --tty -- sh
+# inside the ephemeral container:
+lvm vgs topolvm   # check unallocated space
+lvm lvextend -L +40G topolvm/pool0   # keep spare-gb: 30 free
+exit
+kubectl -n storage debug pod/"$LVMD" --cleanup
 ```
 
 For a permanent fix, grow the guest disk on the Proxmox host (`qm resize`), rescan the device and `pvresize` in the guest, then `lvextend` the pool.
