@@ -26,10 +26,11 @@ Performance benchmarks for the infrastructure and its tenants:
 - [database-bench](https://github.com/mmontes11/database-bench): Database performance benchmarks
 - [llm-bench](https://github.com/mmontes11/llm-bench): LLM inference performance benchmarks
 
-### [Runbooks](./docs/runbooks) 
+### Runbooks
 
 Operational procedures for the cluster:
 - [Freeing space in a topolvm thin pool](docs/runbooks/topolvm-free-space.md)
+- [PostgreSQL](docs/runbooks/postgresql.md)
 
 ### Network map
 
