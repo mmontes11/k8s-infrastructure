@@ -18,7 +18,7 @@ spec:
     moverResources:
       requests:
         cpu: 1
-        memory: 300Mi
+        memory: 1.25Gi
       limits:
         memory: 4Gi
     cacheCapacity: 10Gi
