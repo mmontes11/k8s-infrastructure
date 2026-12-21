@@ -19,6 +19,10 @@ spec:
       name: envoy-internal
   connection:
     bufferLimit: 50Mi
+  # Pass %2F through untouched. The default (UnescapeAndRedirect) breaks
+  # backends such as ComfyUI, whose /api/userdata/{file} expects an encoded slash.
+  path:
+    escapedSlashesAction: KeepUnchanged
   http2:
     initialStreamWindowSize: 16Mi
     initialConnectionWindowSize: 24Mi
