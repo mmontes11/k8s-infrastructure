@@ -36,7 +36,7 @@ LVMD=$(kubectl -n storage get pod -l app.kubernetes.io/name=topolvm,app.kubernet
 kubectl -n storage exec "$LVMD" -- lvm lvs -o lv_name,lv_size,data_percent,metadata_percent,discards topolvm
 ```
 
-Expect one row per LV, including `pool0` with a `data_percent` matching the Prometheus metric and `discards` set to `passdown` or `nopassdown`. If `pool0` shows `ignore`, `fstrim` reclaims nothing: stop and fix it first (`lvm lvchange --discards nopassdown topolvm/pool0`, may need a maintenance window). Keep `$LVMD` set — step 6 reuses it.
+Expect one row per LV, including `pool0` with a `data_percent` matching the Prometheus metric and `discards` set to `passdown` or `nopassdown` — TopoLVM creates the pool with a plain `lvcreate -T` and no `--discards` option, so the LVM default `passdown` applies. If `pool0` shows `ignore` (changed out of band), `fstrim` reclaims nothing: stop and fix it first (`lvm lvchange --discards nopassdown topolvm/pool0`, may need a maintenance window). Keep `$LVMD` set — step 6 reuses it.
 
 ## 3. Clean up via the running pod (no new pods)
 
@@ -100,4 +100,4 @@ For a permanent fix, grow the guest disk on the Proxmox host (`qm resize`), resc
 ## Prevention
 
 - Add `mountOptions: ["discard"]` to the `topolvm` StorageClass for **new** PVs; existing PVs need a `kubectl patch pv … spec.mountOptions` plus a remount (scale the workload to 0 and back). Online discard frees whole thin chunks as files are deleted, but a periodic `fstrim` (steps 3–4) is still needed for partial chunks.
-- Keep `overprovision-ratio` in view: at 30× the scheduler sees 39.7 TiB on a 1.39 TiB pool, so large PVCs keep landing where the pool cannot back them.
+- Keep `overprovision-ratio` in view: at 30× the node advertises ~40 TiB of virtual capacity (`capacity.topolvm.io/nvme` annotation, 39.7 TiB at the incident) on a 1.39 TiB physical pool. No topolvm-scheduler is deployed, so nothing filters placement against the physical size and GPU-pinned workloads keep landing large PVCs here.
