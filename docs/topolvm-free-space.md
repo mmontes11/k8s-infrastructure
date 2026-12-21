@@ -32,12 +32,11 @@ Do not start a large download while a pool is above 98%.
 ## 2. Pre-flight: pool discards
 
 ```sh
-LVMD=$(kubectl -n storage get pod -l app.kubernetes.io/name=topolvm,app.kubernetes.io/component=lvmd \
-  -o jsonpath='{.items[?(@.spec.nodeName=="compute-xlarge")].metadata.name}')
+LVMD=$(kubectl -n storage get pod -l app.kubernetes.io/name=topolvm,app.kubernetes.io/component=lvmd -o jsonpath='{.items[?(@.spec.nodeName=="compute-xlarge")].metadata.name}')
 kubectl -n storage exec "$LVMD" -- lvm lvs -o lv_name,lv_size,data_percent,metadata_percent,discards topolvm
 ```
 
-`pool0` must show `passdown` or `nopassdown`. If it shows `ignore`, `fstrim` reclaims nothing: stop and fix it first (`lvm lvchange --discards nopassdown topolvm/pool0`, may need a maintenance window).
+Expect one row per LV, including `pool0` with a `data_percent` matching the Prometheus metric and `discards` set to `passdown` or `nopassdown`. If `pool0` shows `ignore`, `fstrim` reclaims nothing: stop and fix it first (`lvm lvchange --discards nopassdown topolvm/pool0`, may need a maintenance window). Keep `$LVMD` set — step 6 reuses it.
 
 ## 3. Clean up via the running pod (no new pods)
 
