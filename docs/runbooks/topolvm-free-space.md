@@ -25,7 +25,7 @@ max by (node, device_class) (topolvm_thinpool_metadata_percent)
 kubelet_volume_stats_used_bytes{namespace="ai", persistentvolumeclaim="models-basalt-0"}
 ```
 
-The **TopoLVM Thin Pool Storage** Grafana dashboard (uid `topolvm`) shows the same panels. Alerts live in [`infrastructure/prometheus/alerts/storage-rules.yaml`](../infrastructure/prometheus/alerts/storage-rules.yaml).
+The **TopoLVM Thin Pool Storage** Grafana dashboard (uid `topolvm`) shows the same panels. Alerts live in [`infrastructure/prometheus/alerts/storage-rules.yaml`](../../infrastructure/prometheus/alerts/storage-rules.yaml).
 
 Do not start a large download while a pool is above 98%.
 

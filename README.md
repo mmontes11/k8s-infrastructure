@@ -26,6 +26,11 @@ Performance benchmarks for the infrastructure and its tenants:
 - [database-bench](https://github.com/mmontes11/database-bench): Database performance benchmarks
 - [llm-bench](https://github.com/mmontes11/llm-bench): LLM inference performance benchmarks
 
+### [Runbooks](./docs/runbooks) 
+
+Operational procedures for the cluster:
+- [Freeing space in a topolvm thin pool](docs/runbooks/topolvm-free-space.md)
+
 ### Network map
 
 ![Network map](https://raw.githubusercontent.com/mmontes11/k8s-infrastructure/main/docs/network-map.png)
