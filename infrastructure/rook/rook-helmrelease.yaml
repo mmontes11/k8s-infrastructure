@@ -123,7 +123,7 @@ spec:
               cpu: 50m
               memory: 100Mi
             limits:
-              memory: 100Mi
+              memory: 300Mi
         - name : liveness-prometheus
           resource:
             requests:
